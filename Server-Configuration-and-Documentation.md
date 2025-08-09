@@ -50,7 +50,7 @@ All URLs listed below allow HTTPS communication, and it is recommended to use `h
 | `indexers.blizzard.systems` | Admin-facing | Prowlarr | *arr indexers |
 | `movies.blizzard.systems` | User-facing | Radarr | Movie search |
 | `tv.blizzard.systems` | User-facing | Sonarr | TV search |
-| `tools.blizzard.systems` | User-facing | ITTools | Software Dev tools |
+| `tools.blizzard.systems` | User-facing | ITTools | Software Dev helper tools |
 
 # Back-End Management
 
