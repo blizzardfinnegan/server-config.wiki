@@ -38,12 +38,19 @@ All URLs listed below allow HTTPS communication, and it is recommended to use `h
 | URL | In Use | Service name | Service description |
 | --- | --- | --- | --- |
 | `audiobook.blizzard.systems` | User-facing with admin controls | Audiobookshelf | audiobook, ebook, and podcast bookshelf |
+| `cockpit.blizzard.systems` | Admin-facing | Cockpit | Server management interface |
 | `subtitles.blizzard.systems` | Admin-facing | Bazarr | Subtitle management of movies and TV |
 | `ci.blizzard.systems` | User-facing | WoodpeckerCI | Continuous Integration and Deployment for Forgejo |
 | `home.blizzard.systems` | User-facing | Flame | Landing page and index of publicly accessible services |
 | `cookbook.blizzard.systems` | User-facing | Baker's Menagerie | Self-hosted and Menagerie-developed cookbook |
 | `git.blizzard.systems` | User-facing with admin controls | Forgejo | Git code forge |
 | `jellyfin.blizzard.systems` | User-facing with admin controls | Jellyfin | Media streaming platform |
+| `feed.blizzard.systems` | User-facing with admin controls | Miniflux | RSS feed reader and archiver |
+| `qbt.blizzard.systems` | Admin-facing | QBittorrent | Download client |
+| `indexers.blizzard.systems` | Admin-facing | Prowlarr | *arr indexers |
+| `movies.blizzard.systems` | User-facing | Radarr | Movie search |
+| `tv.blizzard.systems` | User-facing | Sonarr | TV search |
+| `tools.blizzard.systems` | User-facing | ITTools | Software Dev tools |
 
 # Back-End Management
 
