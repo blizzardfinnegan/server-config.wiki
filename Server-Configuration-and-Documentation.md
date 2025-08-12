@@ -109,11 +109,159 @@ Tailscale (a mesh VPN network for emergency out-of-network management activities
 
 ### Software Dependencies for Behaviour Replication
 
+Below is a list of software that is directly used on the server, along with their use reasons. 
+Note that the below chart does not include `lib*` packages, for readability purposes. 
+The `apt` package manager should install all required libraries based on the below-listed packages, but note that some libraries may need to be manually installed.
+
+| Package Name | Use case |
+| --- | --- |
+| `amd64-microcode` | Processor-level firmware updates | 
+| `apcupsd` | APC Uninterruptible Power Supply daemon; monitor power usage and safe shutdown |
+| `apt-listchanges` | Notify when updating of major changes in packages |
+| `apt-listbugs` | Notify when packages have potential bugs |
+| `btop` | TUI resource monitor |
+| `btrfs-progs` | BTRFS (server root file system) Management utilities |
+| `cockpit` | Web management console |
+| `docker-ce` | Docker Community Edition |
+| `docker-compose-plugin` | Support for Docker Compose | 
+| `firmware-linux-free` | self-explanatory |
+| `firmware-linux-nonfree` | self-explanatory |
+| `firmware-misc-nonfree` | self-explanatory |
+| `git` | self-explanatory | 
+| `handbrake` | Manual transcoding request; used with X11-Forwarding SSH session for GUI |
+| `intel-gpu-tools` | self-explanatory |
+| `intel-media-va-driver-non-free` | self-explanatory |
+| `lynx` | Terminal web browser | 
+| `man-db` | Database of `manpages` |
+| `manpages` | Manual pages for installed packages | 
+| `mesa-vdpau-drivers` | Additional generic video card drivers |
+| `mesa-vulkan-drivers` | Additional generic video card drivers |
+| `ncdu` | TUI disk usage analyzer |
+| `nmap` | Network mapping utilities; useful for port probing and determining if a given hostname is available |
+| `nvme-cli` | NVMe drive firmware interface; similar to `smartmontools` |
+| `rsync` | Linux terminal file transfer protocol |
+| `tailscale` | Mesh VPN for remote access |
+| `tmux` | Terminal multiplexing; useful for starting commands that will continue to run after the SSH session has detached or closed |
+| `tree` | Terminal visualiser of directory tree |
+| `zfs-dkms` | ZFS Dynamic Kernel Module Support |
+| `zfsutils-linux` | Utilities for managing ZFS file systems |
+
 ### Docker Compose Overview
+
+Docker, as you may be aware, is a platform used for containerisation of apps, allowing for separation between programs, reduction of attack surfaces of a given system, and easier dependency management. 
+Docker has a plugin called Docker Compose, which allows for the systems administrator to write container structure and configuration information into a standardized YAML file, and will be loaded on boot (optionally, by the administrator's configuration). 
+This is used to describe the vast majority of the services hosted on `snowglobe` today.
+These files are in the git repository that this wiki is attached to.
+Below are some commonly used directives and structures, and their meanings.
+For more information on Docker Compose, see [the official documentation](https://docs.docker.com/reference/compose-file/). 
+Note that there should be only one instance of each directive in each section.
+For example, in the section below, a true `docker-compose.yml` should only have one `build` directive in the `container_service_name` section. 
+Multiple instances here are used to give examples of possible syntaxes.
+```yaml
+# Required base directive for defining containers
+services:
+    # This can be anything; container names are declared further down
+    service_name:
+        # Oh hey, the container name!
+        container_name:
+
+        # A container build may be written simply as a build directive, and a URL to get the Dockerfile from...
+        build: https://git.blizzard.systems/github-mirrors/audiobookshelf.git
+        # ...or with a more complete description, pointing to a given Dockerfile
+        build: 
+            context: https://git.blizzard.systems/github-mirrors/immich.git
+            dockerfile: server/Dockerfile
+        # The build argument can also include a tag for a git repo, such as a version tag
+        build: https://git.blizzard.systems/github-mirrors/audiobookshelf.git#v2.27.0
+
+        # Build directive can be used in conjunction with, or replaced by, an image directive...
+        image: yacht7/openvpn-client
+        # ...which can also include version tags...
+        image: linuxserver/qbittorrent:latest
+        # ...and where to get the docker container from
+        image: lscr.io/linuxserver/prowlarr:latest
+
+        # These are environment variables; usually used for configuration.
+        environment:
+            # Here are some common examples; all of these must be supported by the given container. 
+            # Check your container's documentation for details.
+
+            # Used to set the timezone of the container
+            - TZ=America/Denver
+            # Used to set the user and group ID the container is running as; useful for resolving various possible permissions issues
+            - PUID=1001
+            - PGID=1001
+
+        # These are used to define real directories, and their corresponding mount points in a given container
+        volumes:
+            # This can be relative...
+            - ./sonar/config:/config
+            # ... or absolute...
+            - /mnt/glacier/TV:/tv
+            # ... and include custom permissions (Read-only used here)
+            - /etc/localtime:/etc/localtime:ro
+
+        # When to start and restart containers 
+        # In case of a container crash, depending on what this is set to, it may attempt to restart the container
+        restart: unless-stopped
+
+        # Wait for the listed container(s) to start before starting this container
+        depends_on:
+            # Note that this value corresponds to the service name, rather than the container name
+            - service_name
+```
 
 ### Storage Management
 
 #### SATA, SAS, and NVMe: Hardware Storage Management
+
+Physical storage drives are separated into several categories. 
+Firstly, they can be separated between Solid State Drive (SSD) and Hard Disk Drives (HDD; also commonly referred to coloquially as "spinning rust").
+SSDs are significantly faster than HDDs in both read and write speeds, regularly orders of magnitude faster. 
+This is contrasted by HDDs being lower cost-per-terabyte than SSDs.
+
+Secondly, they can be separated into the physical form factor. 
+Hard drives typically come in 2.5" width and 3.5" width standard sizes. 
+While 2.5" drives are available, they are not recommended, as they are not as data-dense as 3.5" drives. 
+2.5" HDDs were originally used primarily in laptops, and have since been superceded by low-cost SSD drives.
+These do still have use-cases, however for long-term storage 3.5" hard drives are anecdotally better for stability and reliability.
+Consumer SSDs, by contrast, come in 2.5" and M.2 form factors.
+Enterprise SSDs also come in 3.5" varieties, however they are cost-prohibitive for consumer and pro-sumer use-cases.
+2.5" SSDs are generally slower than M.2 SSDs, but as will be discussed in a moment, this is not always the case.
+M.2 SSDs have 3 major physical interfaces, B-key, M-key, and B+M-key. 
+M.2 SSDs also come in several dimensions; 2230 (22mm x 30mm), 2242 (22mm x 42mm), 2280 (22mm x 80mm), and 22110 (22mm x 110mm) are the most common, with 2280 being by far the most prevalent. 
+M.2 SSDs are almost always mounted directly onto the motherboard of a given computer.
+
+
+Thirdly, they can be categorised into the communication standard with which they talk with the computer.
+Hard drives come in either SATA or SAS communication standards. 
+SATA is the consumer-spec communication standard, while SAS is the server-grade standard.
+SAS drives can communicate faster than SATA drives, but are more expensive than SATA drives.
+Consumer SSDs come in SATA and NVMe. 
+SAS SSDs exist, although they are very hard to find.
+All 2.5" SSDs use the SATA communication standard. 
+M.2 SSDs can come in either SATA or NVMe. 
+Some sources claim that the keying of an M.2 SSD can determine the communication standard, however keys have overlap in their supported communication standards.
+The best way to determine the communication standard of a given drive is to either look at it's datasheet or it's printed sticker.
+The only way to consistently determine the supported communication standards of the sockets on motherboards for M.2 SSDs is to consult the manual.
+
+`snowglobe` uses SATA HDDs, SATA 2.5" SSDs, SATA M.2 SSDs, and NVMe M.2 SSDs.
+As the motherboard has a limited number of SATA ports, an add-in Host Bus Adapter (HBA) card is used.
+This card supports both SATA and SAS drives, however only SATA cables are used. 
+
+##### Aside: RAID and HBA cards
+
+HBA cards are commonly confused for RAID cards, ***they are very different***.
+HBA cards directly expose individual devices transparently to the host device (the computer it is attached to), while RAID cards expose all drives as a single disk.
+
+RAID stands for "Redundant Array of Inexpensive Disks", and is designed to allow multiple storage devices to contain information, such that if one storage device fails, the information is still accessible.
+RAID comes in three varieties; Hardware, Software, and Firmware.
+
+Hardware RAID cards are somewhat volatile and prone to data loss; further discussions on RAID controllers can be found on [the Level1Techs forum](https://forum.level1techs.com/t/hardware-raid-is-dead-and-is-a-bad-idea-in-2022-questions/183849), on reddit, and many other locations.
+Parity calculations are done on a specialised IC on the card, meaning that if the RAID card itself fails, all data on the array is lost, ***even if you purchase a replacement card***.
+Firmware RAID is done through the motherboard BIOS, and presents many of the same problems as Hardware RAID; it is functionally the same thing, but without the add-in card.
+Software RAID removes this barrier, while restricting the option of operating systems capable of accessing the drives.
+There are many solutions, however the solution used by this document is ZFS, as it has some of the clearest documentation, the longest lifetime, and wide support across Linux distributions.
 
 #### ZFS: Exposing Hardware to the OS
 
