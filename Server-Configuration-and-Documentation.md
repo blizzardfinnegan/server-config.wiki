@@ -137,9 +137,12 @@ The `apt` package manager should install all required libraries based on the bel
 | `mesa-vdpau-drivers` | Additional generic video card drivers |
 | `mesa-vulkan-drivers` | Additional generic video card drivers |
 | `ncdu` | TUI disk usage analyzer |
+| `nfs-kernel-server` | Network File Server |
 | `nmap` | Network mapping utilities; useful for port probing and determining if a given hostname is available |
 | `nvme-cli` | NVMe drive firmware interface; similar to `smartmontools` |
 | `rsync` | Linux terminal file transfer protocol |
+| `samba` | Samba/Windows File Share server |
+| `smbclient` | Samba/Windows File Share client |
 | `tailscale` | Mesh VPN for remote access |
 | `tmux` | Terminal multiplexing; useful for starting commands that will continue to run after the SSH session has detached or closed |
 | `tree` | Terminal visualiser of directory tree |
@@ -265,9 +268,34 @@ There are many solutions, however the solution used by this document is ZFS, as 
 
 #### ZFS: Exposing Hardware to the OS
 
+Hard drives are allocated in software into `vdev`s, which are then allocated as pools, which are then mounted as unique directories.
+Currently, each `vdev` contains 3 drives, and said `vdev`s are configured as RAIDZ1.
+This means that each `vdev` can lose a singular drive and regenerate the data lost. 
+This pool is then mounted using a mountpoint as described in Oracle's documentation.
+
+Previously, pools were supported with a cache drive.
+However, this has since been dropped in favour of an expanded cache.
+For more information on ZFS management, please see [Oracle's documentation](https://web.archive.org/web/20250815064955/https://docs.oracle.com/cd/E19253-01/819-5461/index.html), particularly the chapter on [ZFS storage pool management](https://web.archive.org/web/20200815180704mp_/https://docs.oracle.com/cd/E19253-01/819-5461/gavwn/index.html).
+Klara Systems also has a [variety of information](https://klarasystems.com/zfs-basecamp/) on ZFS for more accessible, readable, and opinionated content on the matter.
+
 #### NFS and Samba: Exposing Storage to the Network
+
+`snowglobe`, on occasion, will allow portions of storage to be exposed over the network to other computers, primarily for backups and recovery.
+This is done through NFS and Samba, depending on the target system. 
 
 ##### Samba
 
+A brief description of Samba management is described on the [Debian wiki](https://wiki.debian.org/Samba/ServerSimple). 
+
+In short, Samba shares are managed in `/etc/samba/smb.conf`. 
+Each share is a unique header, with a unique path, as well as local-file-system permissions. 
+Users connecting are required to have a local account, and a password assigned in Samba.
+***This password can be different from the password of the local account.***
+
 ##### NFS
 
+A simple NFS setup is described on the [Debian wiki](https://wiki.debian.org/NFSServerSetup).
+
+In short, NFS shares are declared in `/etc/exports`, and then mounted on the client computer via CLI argument or GUI, or configured in `/etc/fstab` for permanent mounting at boot-time.
+
+Note that NFS doesn't natively have a secure mechanism for communicating, and NFSv3 directly exposes inodes to the end user. NFSv4 allows for authentication through Kerberos, but [this can be difficult to set up itself](https://blogsystem5.substack.com/p/demystifying-secure-nfs).
