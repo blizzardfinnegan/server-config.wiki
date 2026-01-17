@@ -46,7 +46,7 @@ sudo docker compose exec -w /etc/caddy caddy caddy reload
 
 ## Remote Management of Server
 
-Server motherboards often come with an onboard Baseband Management Controller, or BMC[^1].
+Server motherboards often come with an onboard Baseband Management Controller, or BMC.
 This allows the user to remotely access not only the computer, but motherboard-level functionality, including but not limited to:
 - VNC into the Server itself
 - Remote power on, power off, and reset
@@ -55,8 +55,6 @@ This allows the user to remotely access not only the computer, but motherboard-l
 The BMC often has a dedicated Ethernet port on the motherboard, labeled with either "MGMT" or the brand-name variant. 
 This should never be directly connected to the full internet, due to a [variety](https://www.supermicro.com/en/support/security_BMC_IPMI_Sept_2025) of [common](https://eclypsium.com/blog/bmc-vulnerability-cve-2024-05485-cisa-known-exploited-vulnerabilities/) and [dangerous vulnerabilities](https://www.supermicro.com/en/support/security_BMC_virtual_media).
 However, it can be (and in our case, is) connected to the local intranet without issues.
-
-[^1]: The BMC is often advertised as one of many acronyms, including Integrated Lights-Out Management (iLO), IP Management Interface (IPMI), Integrated Dell Remote Access Controller (iDRAC), and Out-of-Band Management (OOBM).  
 
 ## Currently Bound Domains
 
