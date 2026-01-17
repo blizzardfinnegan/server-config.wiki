@@ -52,6 +52,7 @@ This allows the user to remotely access not only the computer, but motherboard-l
 - Remote power on, power off, and reset
 - Physical fault logging (i.e. partial power supply failure or RAM failure)
 - Thermal protection and intervention : If a component on the motherboard has a very high temperature for a long period of time, the BMC will power off the computer and log the error internally.
+
 The BMC often has a dedicated Ethernet port on the motherboard, labeled with either "MGMT" or the brand-name variant. 
 This should never be directly connected to the full internet, due to a [variety](https://www.supermicro.com/en/support/security_BMC_IPMI_Sept_2025) of [common](https://eclypsium.com/blog/bmc-vulnerability-cve-2024-05485-cisa-known-exploited-vulnerabilities/) and [dangerous vulnerabilities](https://www.supermicro.com/en/support/security_BMC_virtual_media).
 However, it can be (and in our case, is) connected to the local intranet without issues.
