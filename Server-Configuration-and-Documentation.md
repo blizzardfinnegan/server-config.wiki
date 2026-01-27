@@ -19,7 +19,6 @@ When differences between any of these platforms are significant to a user and/or
 
 # Hardware Description and Management
 
-
 ## Front-End Management
 
 The interface you will most often use to interact with services as an end user and as an administrator is through a web interface. 
@@ -170,4 +169,20 @@ services:
             # Note that this value corresponds to the service name, rather than the container name
             - service_name
 ```
+
+## Remote network-wide access
+
+For some specific use-cases, access to services or devices on the local network from offsite is necessary. 
+For these, we use the Tailscale mesh VPN, which allows a user to tunnel all traffic through one device on the local network.
+The following is a brief procedure for installing and setting up Tailscale:
+
+1. Install the Tailscale app. There are mobile apps available, and more information can be found at [the Tailscale install page](https://tailscale.com/download). 
+2. Log into Tailscale with your Github account.
+3. When prompted, select the Github Organisation as the "tailnet" to log into. In the case of new devices, accessing the admin web-console is necessary to allow enrollment of new devices.
+4. 
+    - If on Windows: the Tailscale application lives in a system tray icon; right click on the icon, click Connect, then set the exit-node to "snowglobe3", and make sure that "Allow LAN Access" is enabled. You may also need to open PowerShell and run the command `tailscale set --accept-routes`.
+    - If on Linux: Run the command `sudo tailscale up --accept-routes --exit-node=snowglobe3`
+    - If on Android: Tap the toggle icon in the top left of the screen, or tap the "connect" button. Then, make sure that the "Exit node" is set to "snowglobe3", and the exit node is enabled.
+
+
 
